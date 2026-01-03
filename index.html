@@ -337,6 +337,8 @@
                 <label>Qu'est-ce qui pourrait vous faire hésiter malgré tout ?</label>
                 <textarea id="hesitation" placeholder="Écrivez ici..."></textarea>
             </div>
+
+            <button class="big-btn" id="btn-terminer" style="display:none; margin-top:20px; background:#48bb78; color:white;" onclick="finishQ3()">Terminer →</button>
         </div>
 
         <!-- Message de fin -->
@@ -350,6 +352,14 @@
         <!-- Notes -->
         <div class="notes-section">
             <h3>📝 Notes rapides</h3>
+            <div class="note-field">
+                <label>Type de logement</label>
+                <div style="display: flex; gap: 20px; margin-top: 8px;">
+                    <button class="big-btn" style="flex: 1; padding: 16px; font-size: 16px;" onclick="selectLogement('maison')">🏡 Maison</button>
+                    <button class="big-btn" style="flex: 1; padding: 16px; font-size: 16px;" onclick="selectLogement('appartement')">🏢 Appartement</button>
+                </div>
+                <input type="hidden" id="logement" value="">
+            </div>
             <div class="note-field">
                 <label>Âge approximatif</label>
                 <input type="text" id="age" placeholder="ex: 35" inputmode="numeric">
@@ -390,6 +400,7 @@
             q1: null,
             q2: null,
             q3: null,
+            logement: '',
             age: '',
             remarque: '',
             prix_suggere: '',
@@ -433,13 +444,31 @@
                 document.getElementById('cond-non').classList.add('hidden');
             }
             
-            setTimeout(function() {
-                document.getElementById('q3').classList.add('hidden');
-                document.getElementById('end').classList.remove('hidden');
-            }, 1000);
+            // Afficher le bouton Terminer au lieu de finir automatiquement
+            document.getElementById('btn-terminer').style.display = 'block';
+        }
+
+        function finishQ3() {
+            document.getElementById('q3').classList.add('hidden');
+            document.getElementById('end').classList.remove('hidden');
+        }
+
+        function selectLogement(type) {
+            document.getElementById('logement').value = type;
+            
+            // Effet visuel sur les boutons
+            var buttons = document.querySelectorAll('.notes-section .big-btn');
+            buttons.forEach(function(btn) {
+                btn.style.background = 'white';
+                btn.style.color = '#1a202c';
+            });
+            
+            event.target.style.background = '#f0fff4';
+            event.target.style.borderColor = '#48bb78';
         }
 
         function resetForm() {
+            currentAnswers.logement = document.getElementById('logement').value;
             currentAnswers.age = document.getElementById('age').value;
             currentAnswers.remarque = document.getElementById('remarque').value;
             currentAnswers.prix_suggere = document.getElementById('prix-suggere').value;
@@ -453,12 +482,21 @@
             localStorage.setItem('responseCount', responseCount.toString());
             updateCounter();
 
-            currentAnswers = { q1: null, q2: null, q3: null, age: '', remarque: '', prix_suggere: '', hesitation: '' };
+            currentAnswers = { q1: null, q2: null, q3: null, logement: '', age: '', remarque: '', prix_suggere: '', hesitation: '' };
             
+            document.getElementById('logement').value = '';
             document.getElementById('age').value = '';
             document.getElementById('remarque').value = '';
             document.getElementById('prix-suggere').value = '';
             document.getElementById('hesitation').value = '';
+
+            // Reset boutons logement
+            var buttons = document.querySelectorAll('.notes-section .big-btn');
+            buttons.forEach(function(btn) {
+                btn.style.background = 'white';
+                btn.style.color = '#1a202c';
+                btn.style.borderColor = '#e2e8f0';
+            });
 
             document.getElementById('q1').classList.remove('hidden');
             document.getElementById('q2').classList.add('hidden');
@@ -466,6 +504,7 @@
             document.getElementById('end').classList.add('hidden');
             document.getElementById('cond-non').classList.add('hidden');
             document.getElementById('cond-oui').classList.add('hidden');
+            document.getElementById('btn-terminer').style.display = 'none';
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -501,6 +540,7 @@
                         }
                     }
                     
+                    if (response.logement) text += 'Logement : ' + response.logement.toUpperCase() + '\n';
                     if (response.age) text += 'Âge : ' + response.age + ' ans\n';
                     if (response.remarque) text += 'Remarque : "' + response.remarque + '"\n';
                     if (response.timestamp) text += 'Horodatage : ' + response.timestamp + '\n';
