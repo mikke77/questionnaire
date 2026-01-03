@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Questionnaire</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: #f7fafc;
+            color: #1a202c;
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 32px;
+        }
+
+        .counter {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: #2d3748;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+
+        .header {
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .accroche {
+            font-size: 22px;
+            font-weight: 500;
+            color: #2d3748;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #718096;
+        }
+
+        .question-block {
+            margin-bottom: 24px;
+        }
+
+        .question-block.hidden {
+            display: none;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .big-btn {
+            display: block;
+            width: 100%;
+            padding: 24px;
+            margin-bottom: 16px;
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a202c;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .big-btn:active {
+            transform: scale(0.98);
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .conditional {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 10px;
+            border-left: 4px solid #48bb78;
+        }
+
+        .conditional.hidden {
+            display: none;
+        }
+
+        .conditional label {
+            display: block;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .conditional input,
+        .conditional textarea {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .notes-section {
+            margin-top: 40px;
+            padding: 24px;
+            background: #fff9e6;
+            border-radius: 12px;
+            border-left: 4px solid #f6ad55;
+        }
+
+        .notes-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .note-field {
+            margin-bottom: 16px;
+        }
+
+        .note-field label {
+            display: block;
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #718096;
+        }
+
+        .note-field input,
+        .note-field textarea {
+            width: 100%;
+            padding: 14px;
+            font-size: 17px;
+            border: 2px solid #fbd38d;
+            border-radius: 8px;
+            font-family: inherit;
+            background: white;
+        }
+
+        .reset-btn {
+            margin-top: 24px;
+            width: 100%;
+            padding: 18px;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .export-btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 18px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .end-message {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+            font-size: 18px;
+        }
+
+        .results-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .results-modal.show {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 40px;
+        }
+
+        .results-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .results-header h2 {
+            font-size: 24px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #718096;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .results-text {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 2px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .copy-btn {
+            width: 100%;
+            padding: 16px;
+            background: #2d3748;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .copy-btn.copied {
+            background: #48bb78;
+        }
+    </style>
+</head>
+<body>
+    <div class="counter" id="counter">Réponse 1/20</div>
+
+    <div class="container">
+        <div class="header">
+            <div class="accroche">
+                Bonjour, je fais un petit test local.
+            </div>
+            <div class="subtitle">
+                J'ai 3 questions très rapides, ça prend 30 secondes.
+            </div>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="question-block" id="q1">
+            <div class="question">
+                Est-ce que ça vous arrive d'avoir du verre qui s'accumule chez vous avant d'aller le vider ?
+            </div>
+            <button class="big-btn" onclick="answerQ1('oui')">✓ Oui</button>
+            <button class="big-btn" onclick="answerQ1('non')">✗ Non</button>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="question-block hidden" id="q2">
+            <div class="question">
+                Si quelqu'un pouvait venir le récupérer et le vider à votre place, est-ce que ce serait utile pour vous ?
+            </div>
+            <button class="big-btn" onclick="answerQ2('oui')">✓ Oui</button>
+            <button class="big-btn" onclick="answerQ2('bof')">~ Bof</button>
+            <button class="big-btn" onclick="answerQ2('non')">✗ Non</button>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="question-block hidden" id="q3">
+            <div class="question">
+                Aujourd'hui, un service comme ça coûterait environ 4 €.<br>
+                Est-ce que vous le feriez à ce prix-là ?
+            </div>
+            <button class="big-btn" onclick="answerQ3('oui')">✓ Oui</button>
+            <button class="big-btn" onclick="answerQ3('non')">✗ Non</button>
+
+            <div class="conditional hidden" id="cond-non">
+                <label>À partir de quel prix ce serait intéressant pour vous ?</label>
+                <input type="text" id="prix-suggere" placeholder="2" inputmode="numeric"> €
+            </div>
+
+            <div class="conditional hidden" id="cond-oui">
+                <label>Qu'est-ce qui pourrait vous faire hésiter malgré tout ?</label>
+                <textarea id="hesitation" placeholder="Écrivez ici..."></textarea>
+            </div>
+        </div>
+
+        <!-- Message de fin -->
+        <div class="question-block hidden" id="end">
+            <div class="end-message">
+                ✓ Questionnaire terminé<br>
+                Merci pour votre participation !
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="notes-section">
+            <h3>📝 Notes rapides</h3>
+            <div class="note-field">
+                <label>Âge approximatif</label>
+                <input type="text" id="age" placeholder="ex: 35" inputmode="numeric">
+            </div>
+            <div class="note-field">
+                <label>Phrase clé / remarque importante</label>
+                <textarea id="remarque" placeholder="Notez ici les remarques importantes..." rows="3"></textarea>
+            </div>
+        </div>
+
+        <button class="reset-btn" onclick="resetForm()">
+            Réinitialiser pour la personne suivante
+        </button>
+
+        <button class="export-btn" onclick="showResults()">
+            📊 Voir toutes les réponses
+        </button>
+    </div>
+
+    <!-- Modal de résultats -->
+    <div class="results-modal" id="resultsModal" onclick="if(event.target === this) closeResults()">
+        <div class="results-content">
+            <div class="results-header">
+                <h2>📊 Résultats du questionnaire</h2>
+                <button class="close-modal" onclick="closeResults()">×</button>
+            </div>
+            <div class="results-text" id="resultsText"></div>
+            <button class="copy-btn" id="copyBtn" onclick="copyResults()">
+                📋 Copier les résultats
+            </button>
+        </div>
+    </div>
+
+    <script>
+        var responseCount = parseInt(localStorage.getItem('responseCount') || '0');
+        var allResponses = JSON.parse(localStorage.getItem('allResponses') || '[]');
+        var currentAnswers = {
+            q1: null,
+            q2: null,
+            q3: null,
+            age: '',
+            remarque: '',
+            prix_suggere: '',
+            hesitation: ''
+        };
+
+        function updateCounter() {
+            document.getElementById('counter').textContent = 'Réponse ' + (responseCount + 1) + '/20';
+        }
+
+        function answerQ1(value) {
+            currentAnswers.q1 = value;
+            document.getElementById('q1').classList.add('hidden');
+            
+            if (value === 'non') {
+                document.getElementById('end').classList.remove('hidden');
+            } else {
+                document.getElementById('q2').classList.remove('hidden');
+            }
+        }
+
+        function answerQ2(value) {
+            currentAnswers.q2 = value;
+            document.getElementById('q2').classList.add('hidden');
+            
+            if (value === 'non') {
+                document.getElementById('end').classList.remove('hidden');
+            } else {
+                document.getElementById('q3').classList.remove('hidden');
+            }
+        }
+
+        function answerQ3(value) {
+            currentAnswers.q3 = value;
+            
+            if (value === 'non') {
+                document.getElementById('cond-non').classList.remove('hidden');
+                document.getElementById('cond-oui').classList.add('hidden');
+            } else {
+                document.getElementById('cond-oui').classList.remove('hidden');
+                document.getElementById('cond-non').classList.add('hidden');
+            }
+            
+            setTimeout(function() {
+                document.getElementById('q3').classList.add('hidden');
+                document.getElementById('end').classList.remove('hidden');
+            }, 1000);
+        }
+
+        function resetForm() {
+            currentAnswers.age = document.getElementById('age').value;
+            currentAnswers.remarque = document.getElementById('remarque').value;
+            currentAnswers.prix_suggere = document.getElementById('prix-suggere').value;
+            currentAnswers.hesitation = document.getElementById('hesitation').value;
+            currentAnswers.timestamp = new Date().toLocaleString('fr-FR');
+
+            allResponses.push(JSON.parse(JSON.stringify(currentAnswers)));
+            localStorage.setItem('allResponses', JSON.stringify(allResponses));
+
+            responseCount++;
+            localStorage.setItem('responseCount', responseCount.toString());
+            updateCounter();
+
+            currentAnswers = { q1: null, q2: null, q3: null, age: '', remarque: '', prix_suggere: '', hesitation: '' };
+            
+            document.getElementById('age').value = '';
+            document.getElementById('remarque').value = '';
+            document.getElementById('prix-suggere').value = '';
+            document.getElementById('hesitation').value = '';
+
+            document.getElementById('q1').classList.remove('hidden');
+            document.getElementById('q2').classList.add('hidden');
+            document.getElementById('q3').classList.add('hidden');
+            document.getElementById('end').classList.add('hidden');
+            document.getElementById('cond-non').classList.add('hidden');
+            document.getElementById('cond-oui').classList.add('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showResults() {
+            var modal = document.getElementById('resultsModal');
+            var resultsText = document.getElementById('resultsText');
+            
+            if (allResponses.length === 0) {
+                resultsText.textContent = "Aucune réponse enregistrée pour le moment.";
+            } else {
+                var text = '═══════════════════════════════════════════════\n';
+                text += 'RÉSULTATS QUESTIONNAIRE - SERVICE VERRE\n';
+                text += '═══════════════════════════════════════════════\n\n';
+                text += 'Total de réponses : ' + allResponses.length + '\n';
+                text += 'Date : ' + new Date().toLocaleDateString('fr-FR') + '\n\n';
+                text += '───────────────────────────────────────────────\n\n';
+
+                for (var i = 0; i < allResponses.length; i++) {
+                    var response = allResponses[i];
+                    text += 'PERSONNE ' + (i + 1) + '\n';
+                    text += '─────────────────\n';
+                    
+                    if (response.q1) text += 'Q1 - Verre s\'accumule : ' + response.q1.toUpperCase() + '\n';
+                    if (response.q2) text += 'Q2 - Service utile : ' + response.q2.toUpperCase() + '\n';
+                    if (response.q3) {
+                        text += 'Q3 - OK à 4€ : ' + response.q3.toUpperCase() + '\n';
+                        if (response.q3 === 'non' && response.prix_suggere) {
+                            text += '     → Prix suggéré : ' + response.prix_suggere + '€\n';
+                        }
+                        if (response.q3 === 'oui' && response.hesitation) {
+                            text += '     → Hésitation : "' + response.hesitation + '"\n';
+                        }
+                    }
+                    
+                    if (response.age) text += 'Âge : ' + response.age + ' ans\n';
+                    if (response.remarque) text += 'Remarque : "' + response.remarque + '"\n';
+                    if (response.timestamp) text += 'Horodatage : ' + response.timestamp + '\n';
+                    
+                    text += '\n';
+                }
+
+                var q1Oui = 0;
+                var q2Oui = 0;
+                var q3Oui = 0;
+                var q3Non = 0;
+                
+                for (var i = 0; i < allResponses.length; i++) {
+                    if (allResponses[i].q1 === 'oui') q1Oui++;
+                    if (allResponses[i].q2 === 'oui') q2Oui++;
+                    if (allResponses[i].q3 === 'oui') q3Oui++;
+                    if (allResponses[i].q3 === 'non') q3Non++;
+                }
+                
+                text += '───────────────────────────────────────────────\n';
+                text += 'STATISTIQUES RAPIDES\n';
+                text += '───────────────────────────────────────────────\n\n';
+                text += 'Personnes avec verre qui s\'accumule : ' + q1Oui + '/' + allResponses.length + '\n';
+                if (q1Oui > 0) text += 'Trouvent le service utile : ' + q2Oui + '/' + q1Oui + '\n';
+                if (q2Oui > 0) {
+                    text += 'OK pour payer 4€ : ' + q3Oui + '/' + q2Oui + '\n';
+                    text += 'Veulent un prix plus bas : ' + q3Non + '/' + q2Oui + '\n\n';
+                }
+                
+                var prixSuggeres = [];
+                for (var i = 0; i < allResponses.length; i++) {
+                    if (allResponses[i].prix_suggere) {
+                        var prix = parseFloat(allResponses[i].prix_suggere);
+                        if (!isNaN(prix)) {
+                            prixSuggeres.push(prix);
+                        }
+                    }
+                }
+                
+                if (prixSuggeres.length > 0) {
+                    var somme = 0;
+                    for (var i = 0; i < prixSuggeres.length; i++) {
+                        somme += prixSuggeres[i];
+                    }
+                    var moyennePrix = (somme / prixSuggeres.length).toFixed(2);
+                    text += 'Prix moyen suggéré : ' + moyennePrix + '€\n';
+                    text += 'Prix suggérés : ' + prixSuggeres.join('€, ') + '€\n';
+                }
+
+                resultsText.textContent = text;
+            }
+            
+            modal.classList.add('show');
+        }
+
+        function closeResults() {
+            document.getElementById('resultsModal').classList.remove('show');
+        }
+
+        function copyResults() {
+            var resultsText = document.getElementById('resultsText').textContent;
+            var copyBtn = document.getElementById('copyBtn');
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(resultsText).then(function() {
+                    copyBtn.textContent = '✓ Copié !';
+                    copyBtn.classList.add('copied');
+                    
+                    setTimeout(function() {
+                        copyBtn.textContent = '📋 Copier les résultats';
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                });
+            } else {
+                alert('Sélectionnez et copiez manuellement le texte ci-dessus');
+            }
+        }
+
+        updateCounter();
+    </script>
+</body>
+</html>
